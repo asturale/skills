@@ -2,9 +2,11 @@
 
 Small Claude Code skills that add discipline without adding ceremony.
 
+For people who build and ship services, sites and agents with Claude Code, mostly alone: checklists for what usually gets skipped (security, CI, privacy, findability, proof that it works), and three stdlib Python scripts that check the result instead of trusting it.
+
 | Skill | Triggers | What it does |
 |---|---|---|
-| [`ponytail-proof`](skills/ponytail-proof/SKILL.md) | automatically: bugs, bulk/irreversible actions, visual changes, before "done" | Evidence before claims, a red-first loop for bugs, one-item-first for bulk changes, screenshots judged against what the visitor must see |
+| [`ponytail-proof`](skills/ponytail-proof/SKILL.md) | bugs, bulk/irreversible actions, visual changes, before "done" | Evidence before claims, a red-first loop for bugs, one-item-first for bulk changes, screenshots judged against what the visitor must see |
 | [`review-gate`](skills/review-gate/SKILL.md) | before merge, deploy, go-live, making a repo public | One risk table that says which review a change needs, plus prompts for a fresh reviewer subagent that gets the code and not your conclusion |
 | [`secure-defaults`](skills/secure-defaults/SKILL.md) | new services, public repos, releases | Checklist for *missing* hardening: closed by default, sessions, proxy, secrets, temp files, containers |
 | [`ci-defaults`](skills/ci-defaults/SKILL.md) | adding or changing CI workflows | Safe defaults for pipelines: least-privilege tokens, pinned actions, no untrusted input in scripts |
@@ -14,16 +16,45 @@ Small Claude Code skills that add discipline without adding ceremony.
 | [`findable`](skills/findable/SKILL.md) | building or launching a website; SEO, structured data, AI crawlers | SEO, AEO and GEO in one pass: one facts sheet, per-page basics, JSON-LD that matches the page, answer-first content, sitemap/robots/llms.txt, and a script that checks the build |
 | [`grill`](skills/grill/SKILL.md) | only when you type `grill` / `/grill` | Questions your plan in short rounds, each with a recommended answer |
 
-`ponytail-proof` is written as a companion to a minimal-change skill like ponytail, but stands on its own. `review-gate` names review skills as examples; it works with any reviewer, or with the prompts it ships.
+`ponytail-proof` pairs well with a minimal-change skill, but stands on its own. `review-gate` names review skills as examples; it works with any reviewer, or with the prompts it ships.
 
 ## Install
 
 ```sh
 git clone https://github.com/asturale/skills.git
-cp -r skills/skills/* ~/.claude/skills/
+cp -r skills/skills/findable ~/.claude/skills/     # one skill
+cp -rn skills/skills/* ~/.claude/skills/            # all, without overwriting skills you already have
 ```
 
 Start a new Claude Code session to load them. Scripts need Python 3 and nothing else; they only read the directory you point them at.
+
+## What the scripts say
+
+`check-findability.py` on a broken test build:
+
+```
+$ python3 ~/.claude/skills/findable/scripts/check-findability.py dist --base-url https://example.com
+FAIL index.html: <html> has no lang attribute
+FAIL index.html: external script from www.googletagmanager.com (self-host it or pass --allow-host www.googletagmanager.com)
+FAIL index.html: JSON-LD does not parse: Expecting property name enclosed in double quotes: line 1 column 74 (char 73)
+FAIL about.html: page is not listed in sitemap.xml
+FAIL robots.txt: blocks all crawlers (User-agent: * / Disallow: /)
+3 pages checked (2 indexable): 28 fail, 7 warn
+```
+
+`publish-check.py` needs a denylist outside the repo, one regex per line, for what must never become public:
+
+```
+$ cat ~/.config/publish-check/denylist
+\byour-surname\b
+internal-host\.example\.net
+10\.0\.42\.
+$ python3 ~/.claude/skills/publish-check/scripts/publish-check.py .
+info	identity	you <you@users.noreply.github.com> (first seen 1a2b3c4)
+denylist:1	history:9f8e7d6:message:1	your-surname
+info	skipped	0 binary or large file(s) not scanned (images, PDFs, archives: check by hand)
+publish-check: 1 finding(s)
+```
 
 ## A skill only helps if it loads
 
@@ -35,16 +66,8 @@ Claude decides from the description whether to load a skill, and it often decide
 - Load `findable` when building or changing a public website.
 ```
 
-Without a line like this, a test session did not pick up `ponytail-proof` on its own.
+Without a line like this, a test session did not pick up `ponytail-proof` on its own. Each skill ends with a `## Proof` section: the few things that must visibly have happened before the work may be called done.
 
-## Hooks (optional, coming later)
-
-Each skill ends with a `## Proof` section: the few things that must visibly have happened before the work may be called done. Two hooks that use it are planned and not in this repo yet:
-
-- a prompt hook that suggests the matching skill when your message looks like its trigger;
-- a Stop hook that checks once, before "done", whether the proof for a loaded skill shows up in the session.
-
-Until they land, the `CLAUDE.md` lines above are the way to make skills load.
 
 ## What to expect
 

@@ -19,9 +19,9 @@ permissions:
   contents: read
 
 # A newer push to the same pull request cancels the older run (the PR scan covers base..head).
-# Pushes to the default branch are never cancelled: each one only scans its own commits.
+# Pushes and scheduled runs get their own group: a shared group would drop a pending run, and each push only scans its own commits.
 concurrency:
-  group: security-scan-${{ github.ref }}
+  group: security-scan-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
