@@ -4,7 +4,8 @@ description: >
   Checklist for missing hardening in small self-hosted apps, services, scripts and public
   repos: things a diff-based security review does not flag because they are absent.
   Use when building a new service/app/script, before publishing a repo, before a release,
-  and when asked whether a project is "security-first".
+  and when asked whether a project is "security-first". Neighbours: agent-defaults (bots,
+  agents), ci-defaults (workflows), privacy-defaults (personal data), publish-check (leaks).
 ---
 
 # Secure defaults
@@ -12,6 +13,15 @@ description: >
 A vulnerability review finds bad code. This finds **missing** protection. Walk every
 group; for each item that applies, either build it or accept it consciously and write
 down why (README "Security" section or a code comment). Unchecked is not an option.
+
+## 0. Five questions first
+Answer these before building, in the README "Security" section. Every later item is judged
+against them.
+- Who can reach it: internet, private network, localhost only?
+- What does it store or pass on: personal data, money, tokens?
+- What can the account or token it runs under do?
+- What outside input does it read: forms, mail, webhooks, files, scan output, LLM output?
+- What is the damage if it is taken over, and how would you notice?
 
 ## 1. Closed by default
 - Auth is on out of the box. Required secrets (session key, tokens) are mandatory: refuse
@@ -70,8 +80,36 @@ down why (README "Security" section or a code comment). Unchecked is not an opti
   checklist; follow it if you have one.
 
 ## 8. Be honest about it
-- README "Security" section: what is protected, what isn't, what the operator must do
-  (HTTPS, proxy, secrets). Accepted risks listed there.
+- README "Security" section: the answers to section 0, what is protected, what isn't, what
+  the operator must do (HTTPS, proxy, secrets). Accepted risks listed there. Writing this
+  section is how the walk-through is recorded; no section means it was not done.
 
-Sources: own review findings; additions inspired by OWASP cheat sheets (session management,
-CSRF, OAuth2, REST, Docker).
+## 9. Dependencies
+- A new package needs one line of justification in the commit: why it is needed (no stdlib
+  alternative), who maintains it, its age and usage, and whether it has install scripts.
+- Lockfile committed and updated; base images pinned by digest.
+- Install with a release cooldown and without install scripts where the tooling allows it.
+
+## 10. Agents and LLM output
+- Model output and fetched content (mail, web pages, scan results) are data, never
+  instructions.
+- An agent that reads untrusted content gets no shell, no secrets and no write access; a
+  separate step with narrow rights acts on its summary.
+- Anything with tools or a chat channel: walk agent-defaults as well.
+
+## 11. Cloudflare Pages and Workers
+Walk `references/cloudflare.md` when the project deploys there. The ones that bite:
+- Access on the custom domain does not cover `*.pages.dev`, `*.workers.dev` or preview
+  URLs. Protect or switch off each hostname, then request the admin path on all of them.
+- Secrets with `wrangler secret put`, never in `vars`. `_headers` covers static assets
+  only: Functions and Workers set their security headers in code.
+- Bind each Worker only to what it uses; previews never get production data.
+
+## Proof
+- The README has a "Security" section with the five answers and the accepted risks.
+- Every route was requested anonymously in this session and the status codes are shown
+  (on Cloudflare: on the `pages.dev` / `workers.dev` and preview hostnames too).
+
+## Credits
+Own review findings; additions inspired by OWASP cheat sheets (session management, CSRF,
+OAuth2, REST, Docker) and the Cloudflare Pages and Workers documentation.

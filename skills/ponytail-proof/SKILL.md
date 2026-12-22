@@ -5,7 +5,8 @@ description: >
   a red-first loop for bugs, and one-item-first for bulk or irreversible actions.
   Use before claiming any task complete, when something is broken/failing/slow,
   and before any bulk, destructive or hard-to-reverse change (mass updates,
-  deletes, migrations, API writes across many records).
+  deletes, migrations, API writes across many records), and before delivering any
+  visual or UX change (layout, styling, images, scroll or animation behaviour).
 ---
 
 # Ponytail proof
@@ -56,7 +57,30 @@ Anything touching many records, deleting, overwriting, migrating or writing to a
 4. **Then the batch**, verifying every item (or a count plus spot checks), and report failures.
 5. Irreversible and not explicitly approved? Ask first.
 
+## 4. Visual and UX changes
+
+A measured value or a passing check is not proof that it looks right.
+
+1. **Before testing, write one sentence of what the visitor must see**, e.g. "the title of
+   the selected item at the top, nothing of the previous item in view".
+2. **Open every screenshot yourself** and judge it against that sentence. "Offset is 72px
+   as configured" or "test passed" does not count.
+3. **Test where the visitor is**: the real test deployment (real images, fonts, data,
+   network) and at phone width (390px), not only locally. Local pages often do not shift
+   or load the way the deployed one does.
+4. **Does not match the sentence? Fix, re-shoot, look again**, then deliver. Never
+   deliver with a disclaimer instead of a fix.
+
 ## Credits
 
 Ideas adapted from obra/superpowers (verification-before-completion, systematic-debugging;
 MIT, © 2025 Jesse Vincent) and mattpocock/skills (diagnosing-bugs; MIT, © 2026 Matt Pocock).
+
+## Proof
+
+- The check that proves the claim was named and run in this turn, and its output was read.
+- Bugs: the symptom was shown failing before the fix and passing after, with the same command.
+- Bulk or irreversible: a snapshot exists and one item was done and read back before the batch.
+- Visual: the one-sentence expectation was written, and screenshots from the test
+  deployment, including one at 390px wide, were opened and compared with it.
+- Anything not verified is named as untested, with how to check it.
