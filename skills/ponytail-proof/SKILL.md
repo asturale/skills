@@ -1,7 +1,7 @@
 ---
 name: ponytail-proof
 description: >
-  Proof discipline on top of ponytail: no "done/works/fixed" without fresh evidence,
+  Proof discipline: no "done/works/fixed" without fresh evidence,
   a red-first loop for bugs, and one-item-first for bulk or irreversible actions.
   Use before claiming any task complete, when something is broken/failing/slow,
   and before any bulk, destructive or hard-to-reverse change (mass updates,
@@ -11,8 +11,8 @@ description: >
 
 # Ponytail proof
 
-Ponytail decides *what* to change (the smallest complete change). This skill decides
-*when you may say it works*. Both apply; ponytail's rules stay as they are.
+Other skills and your own judgment decide *what* to change. This skill decides *when you
+may say it works*.
 
 ## 1. Evidence before claims
 

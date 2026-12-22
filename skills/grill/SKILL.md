@@ -19,7 +19,7 @@ on it until they confirm that point is reached.
   Drop questions that an answer made moot.
 - Done when no open branch is left and nothing is silently assumed. End with a short
   summary of the decisions, then ask whether to act on it.
-- In a Telegram session: plain text, one round per message, and buttons for the
-  recommended answer where it fits.
+- In a chat app: one round per message, with the recommended answer as a quick reply
+  where the app supports buttons.
 
 Adapted from mattpocock/skills (grilling; MIT, © 2026 Matt Pocock).
