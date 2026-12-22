@@ -161,7 +161,7 @@ def main():
             scan.add("denylist", a.denylist, "lives inside the repo: move it out, it lists what you want to hide")
 
     if not a.no_gitleaks and shutil.which("gitleaks"):
-        scan.fallback = not gitleaks(top, revs, scan)
+        gitleaks(top, revs, scan)  # extra rules; the built-in set still runs, so a repo's own gitleaks allowlist hides nothing
 
     # 1. Commit messages and identities.
     idents = {}
