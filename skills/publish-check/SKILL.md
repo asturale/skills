@@ -31,7 +31,9 @@ scripts/publish-check.py /path/to/repo      # exit 0 = clean, 1 = findings, one 
 - It prints every author, committer and tagger identity as `info`. Read them: a work or
   personal email in old commits is the most common leak, and no secret scanner flags it.
 - False positive: add a regex for the matched text to `~/.config/publish-check/allow`
-  (gitleaks: `.gitleaksignore`). Never loosen the denylist to get a pass.
+  (gitleaks: `.gitleaksignore`). Never loosen the denylist to get a pass. gitleaks also honours a
+  `.gitleaks.toml` or `.gitleaksignore` already in the repo: check those first, or run once
+  with `--no-gitleaks` for a second opinion.
 - Before a commit: run it (it reads uncommitted and untracked files). Run it again after
   committing and before pushing: the new commit message and author are only then scanned.
   On a large repo use `--range origin/main..HEAD` for the commits about to be pushed.

@@ -132,6 +132,9 @@ def check_jsonld(text, out):
 def sitemap_locs(build, name, seen, out):
     """Collect <loc> values from a sitemap or a sitemap index (local files only)."""
     path = os.path.join(build, name)
+    if not os.path.realpath(path).startswith(os.path.realpath(build) + os.sep):
+        out("FAIL", name, "sitemap index points outside the build directory")
+        return []
     if name in seen or not os.path.isfile(path):
         if name not in seen:
             out("FAIL", name, "sitemap file listed in the index is missing from the build")

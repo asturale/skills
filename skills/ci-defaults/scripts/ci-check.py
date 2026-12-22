@@ -50,6 +50,10 @@ def check(path):
         if re.search(r"secrets:\s*inherit", body):
             add(n, "secrets-inherit", "pass the called workflow only the secrets it needs")
 
+        img = re.match(r"\s*(?:-\s*)?(?:container|image):\s*['\"]?([^\s'\"#{]+)", body)
+        if img and "@sha256:" not in img.group(1):
+            add(n, "unpinned", f"{img.group(1)}: pin the container image by digest (@sha256:...)")
+
         m = USES.match(line)
         if m:
             ref = m.group(1)

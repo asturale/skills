@@ -1,10 +1,16 @@
 #!/usr/bin/env bash
 # Self-test for publish-check.py: builds a throwaway repo with planted leaks and checks they are found.
-# Usage: test.sh [WORKDIR]   (default: a new temp dir; removed afterwards)
+# Usage: test.sh [WORKDIR]   (new or empty dir; default: a new temp dir; removed afterwards)
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-work=${1:-$(mktemp -d)}; mkdir -p "$work"; work=$(cd "$work" && pwd)
-trap 'rm -rf "$work/repo" "$work/clean" "$work/cfg"' EXIT
+if [ -n "${1:-}" ]; then
+  [ ! -e "$1" ] || [ -z "$(ls -A "$1")" ] || { echo "test.sh: WORKDIR must be new or empty" >&2; exit 2; }
+  work=$1; mkdir -p "$work"
+else
+  work=$(mktemp -d)
+fi
+work=$(cd "$work" && pwd)
+trap 'rm -rf "$work"' EXIT
 g() { git -C "$work/repo" -c core.hooksPath=/dev/null -c commit.gpgsign=false -c tag.gpgsign=false "$@"; }
 fail=0
 expect() { # expect <label> <grep pattern> <file>

@@ -11,7 +11,7 @@ A project is reachable on more names than the one you put Access on:
 | `<project>.pages.dev` (Pages production) | public | Access application for it (see below), or keep nothing private on Pages |
 | `<hash>.<project>.pages.dev`, `<branch>.<project>.pages.dev` (Pages previews) | public, one per branch and per deploy | Settings > "Enable access policy" |
 | `<worker>.<subdomain>.workers.dev` | public when `workers_dev` is on | `workers_dev = false` in the Wrangler config when a custom domain is used |
-| Worker version / preview URLs | public when enabled (on by default if `workers_dev` is on) | `preview_urls = false`, or Access on them |
+| Worker version / preview URLs | public when enabled (check the current Wrangler default) | `preview_urls = false`, or Access on them |
 
 - The Pages "Enable access policy" button protects **previews only**. To also cover
   `<project>.pages.dev`: enable the policy, open it under Access, remove the wildcard from
@@ -31,7 +31,7 @@ route that bypasses Access reaches the admin code with headers the caller made u
 
 ## 3. Secrets
 - `wrangler secret put NAME` (Workers) or `wrangler pages secret put NAME` (Pages). Local
-  development reads `.dev.vars`; add it to `.gitignore`.
+  development reads `.dev.vars` (newer Wrangler also `.env`); add both to `.gitignore`.
 - `vars` in the Wrangler config are plain text, committed to the repo and readable in the
   dashboard: use them for non-secret settings only.
 - Build-time environment variables in a static-site build can be inlined into the client
@@ -57,6 +57,6 @@ route that bypasses Access reaches the admin code with headers the caller made u
   only holds public files.
 - CI deploy token: an API token limited to the one account and to Pages or Workers edit
   rights. Never the global API key.
-- Every file under `functions/` (Pages) is a public route. Workers have no built-in rate
-  limiting: add a WAF rate limiting rule or the rate limit binding to login, form and
+- Every file under `functions/` (Pages) is a public route. Nothing is rate limited unless
+  you add it: a WAF rate limiting rule or the Workers rate limit binding on login, form and
   LLM-backed routes.

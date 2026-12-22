@@ -20,19 +20,19 @@ it covers the common shapes of items marked [auto] only; walk the rest by hand. 
 ## 1. Pin what you run
 - [auto] Every `uses:` of a third-party action or reusable workflow: full 40-character commit
   SHA plus the version as a comment (`uses: owner/action@<sha> # v4.2.2`). Tags can be
-  moved; in March 2025 every tag of a popular action was repointed at malicious code.
+  moved; in March 2025 most tags of a popular action were repointed at malicious code.
 - **Look the SHA up, never write it from memory**:
   `gh api repos/OWNER/REPO/commits/v4.2.2 --jq .sha`. A made-up or mistyped SHA fails at
   best; a SHA that exists only in a fork of the action still resolves, so take it from a
   release tag of the real repo.
-- [auto] `docker://` and `container:` images by digest. Tools fetched in `run:`: fixed version
-  and a checksum check; no `curl | sh`.
+- [auto] `docker://`, `container:` and `services:` images by digest. Tools fetched in `run:`:
+  fixed version and a checksum check; no `curl | sh` (not checked by the script).
 - [auto] Dependabot (`package-ecosystem: github-actions`) or Renovate keeps the pins and their
   comments current. Without it, pins rot and people go back to tags. Add a cooldown of a
   few days where the tool supports it, so a hijacked release is not picked up at once.
 
 ## 2. Token and permissions
-- [auto] Top level `permissions: {}`; grant per job only what that job uses (`contents: read`
+- [auto: a top-level block exists] Top level `permissions: {}`; grant per job only what that job uses (`contents: read`
   for checkout). Naming any scope sets all unnamed scopes to none, so add them one by one.
 - [auto] `persist-credentials: false` on checkout unless a later step pushes with that token.
   Otherwise the token is readable by every later step and can end up in an artifact.
@@ -47,8 +47,8 @@ it covers the common shapes of items marked [auto] only; walk the rest by hand. 
 ## 3. Triggers and other people's code
 - `pull_request` from a fork gets a read-only token and no secrets. Keep it that way:
   build and test there, nothing else.
-- [auto] `pull_request_target`, `workflow_run` and `issue_comment` run with secrets and a write
-  token on input anyone can send. Never check out, install, build or run PR code in them,
+- [auto] `pull_request_target`, `workflow_run` and `issue_comment` can run with secrets and a
+  write token on input anyone can send. Never check out, install, build or run PR code in them,
   and never restore a cache or execute an artifact a PR run produced. Label and comment
   through the API only.
 - Need secrets for a PR (preview deploy, comment with results)? Two workflows: an
@@ -73,8 +73,10 @@ it covers the common shapes of items marked [auto] only; walk the rest by hand. 
 
 ## 5. Runs that end
 - [auto] `timeout-minutes` on every job (the default is 6 hours).
-- [auto] `concurrency`: per-ref group with `cancel-in-progress: true` for CI; for deploys a
-  fixed group without cancelling, so two deploys never overlap or stop halfway.
+- [auto] `concurrency`: per-ref group with `cancel-in-progress: true` for pull request CI; for
+  deploys a fixed group without cancelling, so two deploys never overlap or stop halfway.
+  Never cancel scans that only check `github.event.before..HEAD`: the cancelled range is
+  then never scanned.
 
 ## 6. Repository settings (ask the owner; not visible in the diff)
 - Default workflow token permission: read-only. "Allow GitHub Actions to create and

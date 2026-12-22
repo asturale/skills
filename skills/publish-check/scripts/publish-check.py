@@ -83,7 +83,7 @@ class Scan:
                 if not hit or any(a.search(hit) for _, a in self.allow):
                     continue
                 line = text.count("\n", 0, m.start()) + 1
-                shown = hit[:4] + "...(redacted)" if redact else hit[:60]
+                shown = hit[:4] + "...(redacted)" if redact else re.sub(r"://[^\s/@]+@", "://***@", hit)[:60]
                 self.add(kind, f"{where}:{line}" if content else where, shown, (kind, hit, key))
 
 
@@ -170,7 +170,7 @@ def main():
             h, author, committer, msg = rec.strip("\n").split("\x1f", 3)
             idents.setdefault(author, h)
             idents.setdefault(committer, h)
-            scan.text(msg, f"history:{h}:message", ("msg", h))
+            scan.text(msg, f"history:{h}:message", ("msg", h), secrets=True)  # gitleaks does not read messages
     # 2. Ref names, tag messages and taggers.
     for rec in git(top, "for-each-ref", "--format=%(refname)%1f%(objecttype)%1f%(taggername) %(taggeremail)%1f%(contents)%1e").decode(errors="replace").split("\x1e"):
         if rec.strip() and not rec.strip().startswith("refs/stash"):
@@ -178,11 +178,15 @@ def main():
             scan.text(ref, f"ref:{ref}", ("ref", ref), content=False)
             if typ == "tag":
                 idents.setdefault(tagger, ref)
-                scan.text(body, f"ref:{ref}:message", ("tagmsg", ref))
+                scan.text(body, f"ref:{ref}:message", ("tagmsg", ref), secrets=True)
     for ident, where in sorted(idents.items()):
         print(f"info\tidentity\t{ident} (first seen {where})")
         scan.text(ident, f"identity:{where}", ("ident", ident), content=False)
-    # 3. Every version of every file in history.
+    # 3. Every path ever committed (binary and large files included), then every text blob.
+    for path in set(git(top, "log", *revs, "-m", "--root", "--no-renames", "--name-only", "-z", "--format=")
+                    .decode(errors="replace").split("\0")):
+        if path.strip():
+            scan.text(path.strip("\n"), f"history:{path.strip()}", ("hpath", path.strip()), content=False)
     skipped = 0
     for oid, path, data in history_blobs(top, revs):
         if oid is None:
