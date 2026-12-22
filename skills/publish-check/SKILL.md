@@ -26,14 +26,13 @@ scripts/publish-check.py /path/to/repo      # exit 0 = clean, 1 = findings, one 
   guess. Typical lines: real names, employer and client names, hostnames, private domains,
   IP ranges, internal repo and project names, usernames, home directory paths. The file
   stays outside every repo, because it is a list of exactly what to hide.
-- Secrets: uses gitleaks on the history when installed, otherwise built-in patterns (fewer
-  rules; say so in your report). The working tree is always checked with the built-in set.
+- Secrets: the built-in patterns always run on history and the working tree; gitleaks adds
+  its larger rule set when installed (if it is missing, say so in your report).
 - It prints every author, committer and tagger identity as `info`. Read them: a work or
   personal email in old commits is the most common leak, and no secret scanner flags it.
 - False positive: add a regex for the matched text to `~/.config/publish-check/allow`
   (gitleaks: `.gitleaksignore`). Never loosen the denylist to get a pass. gitleaks also honours a
-  `.gitleaks.toml` or `.gitleaksignore` already in the repo: check those first, or run once
-  with `--no-gitleaks` for a second opinion.
+  `.gitleaks.toml` or `.gitleaksignore` already in the repo; the built-in set does not.
 - Before a commit: run it (it reads uncommitted and untracked files). Run it again after
   committing and before pushing: the new commit message and author are only then scanned.
   On a large repo use `--range origin/main..HEAD` for the commits about to be pushed.
